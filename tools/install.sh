@@ -1,12 +1,14 @@
 #!/bin/sh
 # Installs the pinned build and test tools into <dir> and writes <dir>/env.sh.
 # Usage: sh tools/install.sh <dir> [tool ...]
-# Tools: go hugo sass htmltest gitleaks node markdownlint (default: all).
+# Tools: go hugo sass htmltest gitleaks node markdownlint a11y (default: all).
 # <dir> is new, empty or an earlier install; its path holds only A-Z a-z 0-9 . _ / -.
 # Every SHA-256 is copied from the release's checksums file (Dart Sass: the
 # asset digest GitHub shows; it publishes no checksums file).
 # Needs curl, tar, sha256sum. markdownlint needs node and installs the
-# versions in package-lock.json.
+# versions in package-lock.json. a11y needs node and installs the versions
+# in tools/a11y/package-lock.json and Playwright's headless Chromium; the
+# browser's system libraries come from `playwright install-deps`.
 set -eu
 
 GO_VERSION=1.27.4
@@ -43,7 +45,7 @@ fi
 mkdir -p "$dir/bin"
 touch "$dir/$marker"
 shift
-[ $# -gt 0 ] || set -- go hugo sass htmltest gitleaks node markdownlint
+[ $# -gt 0 ] || set -- go hugo sass htmltest gitleaks node markdownlint a11y
 repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -103,6 +105,15 @@ for tool; do
       cp -R "$tmp/md" "$dir/markdownlint"
       printf '#!/bin/sh\nexec node "$(dirname "$0")/../markdownlint/node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs" "$@"\n' > "$dir/bin/markdownlint-cli2"
       chmod +x "$dir/bin/markdownlint-cli2" ;;
+    a11y)
+      mkdir "$tmp/a11y"
+      cp "$repo/tools/a11y/package.json" "$repo/tools/a11y/package-lock.json" "$tmp/a11y/"
+      (cd "$tmp/a11y" && PATH="$dir/node/bin:$PATH" npm ci --no-bin-links --ignore-scripts --no-audit --no-fund)
+      PLAYWRIGHT_BROWSERS_PATH="$tmp/a11y/browsers" PATH="$dir/node/bin:$PATH" \
+        node "$tmp/a11y/node_modules/playwright/cli.js" install --only-shell chromium
+      rm -rf "$dir/a11y"
+      # -L: the agents' host mount holds no symlinks.
+      cp -RL "$tmp/a11y" "$dir/a11y" ;;
     *)
       echo "unknown tool: $tool" >&2; exit 2 ;;
   esac
@@ -112,4 +123,6 @@ cat > "$dir/env.sh" <<EOF
 # Written by tools/install.sh. Source it: . $dir/env.sh
 export PATH="$dir/bin:$dir/go/bin:$dir/dart-sass:$dir/node/bin:\$PATH"
 export GOTOOLCHAIN=local
+export NODE_PATH="$dir/a11y/node_modules"
+export PLAYWRIGHT_BROWSERS_PATH="$dir/a11y/browsers"
 EOF

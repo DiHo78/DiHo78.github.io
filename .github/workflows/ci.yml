@@ -18,8 +18,10 @@ jobs:
           persist-credentials: false
       - name: Test the install script
         run: sh tools/install_test.sh
-      - name: Install Go, Hugo, Dart Sass, htmltest, Node, markdownlint-cli2
-        run: sh tools/install.sh "$RUNNER_TEMP/tools" go hugo sass htmltest node markdownlint
+      - name: Install Go, Hugo, Dart Sass, htmltest, Node, markdownlint-cli2, Playwright with Chromium
+        run: sh tools/install.sh "$RUNNER_TEMP/tools" go hugo sass htmltest node markdownlint a11y
+      - name: Install Chromium's system libraries
+        run: sudo "$RUNNER_TEMP/tools/node/bin/node" "$RUNNER_TEMP/tools/a11y/node_modules/playwright/cli.js" install-deps chromium
       - name: Test the Go tools
         run: . "$RUNNER_TEMP/tools/env.sh" && go test ./... && go -C tools/nothirdparty test ./...
       - name: Build
@@ -28,6 +30,10 @@ jobs:
         run: . "$RUNNER_TEMP/tools/env.sh" && go -C tools/nothirdparty run . ../../public https://diho78.github.io
       - name: Check links, images and anchors
         run: . "$RUNNER_TEMP/tools/env.sh" && htmltest
+      - name: Test the accessibility check
+        run: . "$RUNNER_TEMP/tools/env.sh" && node --test 'tools/a11y/*.test.cjs'
+      - name: Check accessibility (WCAG 2.2 AA, light and dark)
+        run: . "$RUNNER_TEMP/tools/env.sh" && node tools/a11y/check.cjs public
       - name: Lint the content
         run: . "$RUNNER_TEMP/tools/env.sh" && markdownlint-cli2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

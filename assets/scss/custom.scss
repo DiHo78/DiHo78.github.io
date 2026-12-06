@@ -110,12 +110,17 @@ footer.site-footer .copyright {
     color: var(--palette-link);
 }
 
+// A text decoration, not Stack's box shadow: links in text need a cue
+// besides colour (WCAG 1.4.1), and axe-core counts only a decoration (#12).
 .article-content a {
-    box-shadow: inset 0 -2px 0 var(--palette-glow);
+    box-shadow: none;
+    text-decoration: underline 2px var(--palette-glow);
+    text-underline-offset: 0.15em;
 
     &:hover {
         color: var(--palette-link-hover);
-        box-shadow: inset 0 -4px 0 var(--palette-glow);
+        box-shadow: none;
+        text-decoration-thickness: 4px;
     }
 }
 

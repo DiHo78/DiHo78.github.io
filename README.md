@@ -14,5 +14,7 @@ Sitemap ohne Seite im gebauten Ordner; der Snapshot liegt in `tools/sitemapcheck
 `go -C tools/nothirdparty run . ../../public https://diho78.github.io` meldet jedes Skript, Stylesheet, jede Schrift,
 jedes Bild und jeden Frame, den die gebaute Seite von einem fremden Origin lädt. `go test ./...` testet die Werkzeuge,
 `go -C tools/nothirdparty test ./...` die Prüfung auf fremde Origins, die ein eigenes Go-Modul ist.
+`node tools/a11y/check.cjs public` prüft jede Seite mit axe-core in Chromium auf WCAG 2.2 AA, im hellen und im
+dunklen Farbschema; `node --test 'tools/a11y/*.test.cjs'` testet diese Prüfung.
 Installieren mit `sh tools/install.sh <Ordner>` in einen neuen oder leeren Ordner; die Befehle stehen in
 [`docs/agents/test.md`](docs/agents/test.md).

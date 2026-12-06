@@ -171,3 +171,9 @@ footer.site-footer :focus-visible {
     // operator: #f92672 (3.93:1) -> 4.51:1
     .kn, .nt, .o, .ow, .gd { color: #fe457e; }
 }
+
+// Stack opens the page-jump dialog with a bounce (an overshooting
+// cubic-bezier); an ease-out without overshoot instead (#32).
+#pagination-jump-dialog[open] {
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

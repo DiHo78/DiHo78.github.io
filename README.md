@@ -16,5 +16,7 @@ jedes Bild und jeden Frame, den die gebaute Seite von einem fremden Origin lädt
 `go -C tools/nothirdparty test ./...` die Prüfung auf fremde Origins, die ein eigenes Go-Modul ist.
 `node tools/a11y/check.cjs public` prüft jede Seite mit axe-core in Chromium auf WCAG 2.2 AA, im hellen und im
 dunklen Farbschema; `node --test 'tools/a11y/*.test.cjs'` testet diese Prüfung.
+`node tools/design/check.cjs public / /hello-hugo/` prüft das Design mit `impeccable`: jede HTML-Datei, dazu
+Startseite und einen Beitrag gerendert in Chromium; `node --test 'tools/design/*.test.cjs'` testet diese Prüfung.
 Installieren mit `sh tools/install.sh <Ordner>` in einen neuen oder leeren Ordner; die Befehle stehen in
 [`docs/agents/test.md`](docs/agents/test.md).

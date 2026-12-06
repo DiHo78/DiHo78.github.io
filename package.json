@@ -1,8 +1,9 @@
 {
   "name": "blog",
   "private": true,
-  "description": "Linter for the blog content; versions pinned in package-lock.json.",
+  "description": "Linter for the blog content and design check of the built site; versions pinned in package-lock.json.",
   "devDependencies": {
+    "impeccable": "4.13.2",
     "markdownlint-cli2": "0.24.2"
   }
 }

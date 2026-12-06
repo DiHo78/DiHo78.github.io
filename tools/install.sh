@@ -6,9 +6,10 @@
 # Every SHA-256 is copied from the release's checksums file (Dart Sass: the
 # asset digest GitHub shows; it publishes no checksums file).
 # Needs curl, tar, sha256sum. markdownlint needs node and installs the
-# versions in package-lock.json. a11y needs node and installs the versions
-# in tools/a11y/package-lock.json and Playwright's headless Chromium; the
-# browser's system libraries come from `playwright install-deps`.
+# versions in package-lock.json: markdownlint-cli2 and impeccable. a11y needs
+# node and installs the versions in tools/a11y/package-lock.json and
+# Playwright's headless Chromium; the browser's system libraries come from
+# `playwright install-deps`.
 set -eu
 
 GO_VERSION=1.27.4
@@ -104,7 +105,11 @@ for tool; do
       rm -rf "$dir/markdownlint"
       cp -R "$tmp/md" "$dir/markdownlint"
       printf '#!/bin/sh\nexec node "$(dirname "$0")/../markdownlint/node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs" "$@"\n' > "$dir/bin/markdownlint-cli2"
-      chmod +x "$dir/bin/markdownlint-cli2" ;;
+      chmod +x "$dir/bin/markdownlint-cli2"
+      # impeccable comes from the same package.json; its engine is the optional
+      # dependency @impeccable/cli-linux-x64.
+      printf '#!/bin/sh\nexec node "$(dirname "$0")/../markdownlint/node_modules/impeccable/cli/bin/cli.js" "$@"\n' > "$dir/bin/impeccable"
+      chmod +x "$dir/bin/impeccable" ;;
     a11y)
       mkdir "$tmp/a11y"
       cp "$repo/tools/a11y/package.json" "$repo/tools/a11y/package-lock.json" "$tmp/a11y/"
